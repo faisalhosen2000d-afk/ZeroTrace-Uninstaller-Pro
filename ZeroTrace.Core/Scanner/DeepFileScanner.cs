@@ -26,7 +26,59 @@ namespace ZeroTrace.Core.Scanner
                 return results;
 
             if (!string.IsNullOrWhiteSpace(app.InstallLocation) && Directory.Exists(app.InstallLocation))
-                AddDirectoryIfSafe(app.InstallLocation, ConfidenceLevel.High, "Original Install Directory", results, addedPaths);
+            {
+                string normLoc = app.InstallLocation.TrimEnd('\\', '/');
+                string locFolderName = Path.GetFileName(normLoc);
+                string cleanAppName = System.Text.RegularExpressions.Regex.Replace(app.DisplayName ?? "", @"\(.*?\)", "").Trim();
+                string compactAppName = System.Text.RegularExpressions.Regex.Replace(cleanAppName, @"[^a-zA-Z0-9]", "");
+
+                // চেক করা হচ্ছে InstallLocation ফোল্ডারটির নাম অ্যাপের নামের সাথে মেলে কি না
+                bool locMatchesApp = !string.IsNullOrWhiteSpace(locFolderName) &&
+                                     (locFolderName.Equals(cleanAppName, StringComparison.OrdinalIgnoreCase) ||
+                                      locFolderName.Replace(" ", "").Equals(compactAppName, StringComparison.OrdinalIgnoreCase) ||
+                                      (compactAppName.Length >= 4 && locFolderName.Replace(" ", "").Contains(compactAppName, StringComparison.OrdinalIgnoreCase)));
+
+                if (locMatchesApp)
+                {
+                    // যেমন: D:\Games\FunGame -> সরাসরি নিরাপদভাবে ডিলিট হবে
+                    AddDirectoryIfSafe(normLoc, ConfidenceLevel.High, "Original Install Directory", results, addedPaths);
+                }
+                else
+                {
+                    // যেমন: InstallLocation যদি D:\Games হয়, তবে ভেতরে D:\Games\FunGame সাবফোল্ডার খোঁজা হবে
+                    bool foundNestedAppDir = false;
+                    try
+                    {
+                        foreach (var subDir in Directory.EnumerateDirectories(normLoc))
+                        {
+                            string subName = Path.GetFileName(subDir);
+                            var subMatch = EvaluateNameMatch(subName, searchTokens, app.ProductGuid);
+                            if (subMatch.IsMatch ||
+                                (!string.IsNullOrWhiteSpace(cleanAppName) && subName.Equals(cleanAppName, StringComparison.OrdinalIgnoreCase)) ||
+                                (!string.IsNullOrWhiteSpace(compactAppName) && subName.Replace(" ", "").Equals(compactAppName, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                AddDirectoryIfSafe(subDir, ConfidenceLevel.High, "Nested App Install Directory", results, addedPaths);
+                                foundNestedAppDir = true;
+                            }
+                        }
+                    }
+                    catch { }
+
+                    // যদি কোনো সাবফোল্ডার না পাওয়া যায়, তবে প্যারেন্ট ফোল্ডারটি (D:\Games) কেবল তখনই ডিলিট হবে যদি সেটি খালি থাকে বা অন্য কোনো ফোল্ডার না থাকে
+                    if (!foundNestedAppDir)
+                    {
+                        try
+                        {
+                            var siblingDirs = Directory.GetDirectories(normLoc);
+                            if (siblingDirs.Length == 0)
+                            {
+                                AddDirectoryIfSafe(normLoc, ConfidenceLevel.High, "Original Install Directory", results, addedPaths);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
 
             string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             string[] targetRoots =
@@ -261,3 +313,4 @@ namespace ZeroTrace.Core.Scanner
         }
     }
 }
+
