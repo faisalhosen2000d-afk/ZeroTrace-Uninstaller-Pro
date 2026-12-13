@@ -270,7 +270,7 @@ namespace ZeroTrace.UI
 
             if (reviewWin.IsConfirmed)
             {
-                await ExecuteCleanupPipelineAsync(targets[0], reviewWin.Items);
+                var batchTarget = targets.Count == 1 ? targets[0] : new InstalledApp { DisplayName = $"Batch_{targets.Count}_Apps" }; await ExecuteCleanupPipelineAsync(batchTarget, reviewWin.Items);
             }
         }
 
@@ -318,7 +318,7 @@ namespace ZeroTrace.UI
 
             if (reviewWin.IsConfirmed)
             {
-                await ExecuteCleanupPipelineAsync(targets[0], reviewWin.Items);
+                var batchTarget = targets.Count == 1 ? targets[0] : new InstalledApp { DisplayName = $"Batch_{targets.Count}_Apps" }; await ExecuteCleanupPipelineAsync(batchTarget, reviewWin.Items);
             }
         }
 
@@ -355,7 +355,7 @@ namespace ZeroTrace.UI
 
             if (reviewWin.IsConfirmed)
             {
-                await ExecuteCleanupPipelineAsync(targets[0], reviewWin.Items);
+                var batchTarget = targets.Count == 1 ? targets[0] : new InstalledApp { DisplayName = $"Batch_{targets.Count}_Apps" }; await ExecuteCleanupPipelineAsync(batchTarget, reviewWin.Items);
             }
         }
 
@@ -487,4 +487,5 @@ namespace ZeroTrace.UI
         }
     }
 }
+
 

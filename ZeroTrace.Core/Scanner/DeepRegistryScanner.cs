@@ -62,9 +62,17 @@ namespace ZeroTrace.Core.Scanner
                                 bool matchSub = !string.IsNullOrWhiteSpace(app.DisplayName) &&
                                                 (disp.Equals(app.DisplayName, StringComparison.OrdinalIgnoreCase) ||
                                                  subName.Equals(app.DisplayName.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
-                                bool matchLoc = !string.IsNullOrWhiteSpace(app.InstallLocation) &&
+                                string normAppLoc = (app.InstallLocation ?? "").TrimEnd('\\');
+                                string locFolder = System.IO.Path.GetFileName(normAppLoc);
+                                bool isSharedParent = locFolder.Equals("Games", StringComparison.OrdinalIgnoreCase) ||
+                                                      locFolder.Equals("Apps", StringComparison.OrdinalIgnoreCase) ||
+                                                      locFolder.Equals("Software", StringComparison.OrdinalIgnoreCase) ||
+                                                      locFolder.Equals("Programs", StringComparison.OrdinalIgnoreCase);
+                                bool matchLoc = !isSharedParent &&
+                                                !string.IsNullOrWhiteSpace(normAppLoc) &&
                                                 !string.IsNullOrWhiteSpace(loc) &&
-                                                loc.TrimEnd('\\').Equals(app.InstallLocation.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+                                                loc.TrimEnd('\\').Equals(normAppLoc, StringComparison.OrdinalIgnoreCase) &&
+                                                (string.IsNullOrWhiteSpace(disp) || disp.Equals(app.DisplayName, StringComparison.OrdinalIgnoreCase));
                                 if (matchSub || matchLoc)
                                 {
                                     AddRegCandidate(hive, RegistryView.Default, $@"{uRoot}\{subName}", "Primary Uninstall Registry Entry", ConfidenceLevel.High);
@@ -142,5 +150,6 @@ namespace ZeroTrace.Core.Scanner
         }
     }
 }
+
 
 

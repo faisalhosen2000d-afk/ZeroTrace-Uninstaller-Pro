@@ -13,7 +13,7 @@ namespace ZeroTrace.Core.Scanner
         {
             "app", "application", "software", "desktop", "client", "player", "tool", "tools",
             "manager", "launcher", "installer", "setup", "update", "updater", "helper", "service",
-            "windows", "microsoft", "system", "common", "shared", "data", "files", "program", "inc", "ltd", "llc", "corp"
+            "windows", "microsoft", "system", "common", "shared", "data", "files", "program", "inc", "ltd", "llc", "corp", "game", "games", "smart", "clean", "pro", "studio", "driver", "audio", "video"
         };
 
         public static List<LeftoverItem> ScanLeftoverFiles(InstalledApp app)
@@ -303,7 +303,7 @@ namespace ZeroTrace.Core.Scanner
                         ? (true, false, ConfidenceLevel.High, $"Exact application folder match ({token})")
                         : (true, true, ConfidenceLevel.Medium, $"Publisher container folder ({token})");
 
-                if (token.Length >= 5 && folderName.Contains(token, StringComparison.OrdinalIgnoreCase))
+                if (token.Length >= 6 && folderName.Contains(token, StringComparison.OrdinalIgnoreCase))
                     return isExactApp
                         ? (true, false, ConfidenceLevel.High, $"Application name match ({token})")
                         : (true, true, ConfidenceLevel.Medium, $"Publisher name match ({token})");
@@ -313,4 +313,5 @@ namespace ZeroTrace.Core.Scanner
         }
     }
 }
+
 

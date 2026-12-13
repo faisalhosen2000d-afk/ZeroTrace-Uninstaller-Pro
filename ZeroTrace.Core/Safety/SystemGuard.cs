@@ -20,7 +20,14 @@ namespace ZeroTrace.Core.Safety
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "WinSxS"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "SysWOW64"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps")
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps"),
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+            Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")
         };
 
         private static readonly string[] ProtectedRegistryKeys =
@@ -80,3 +87,4 @@ namespace ZeroTrace.Core.Safety
         }
     }
 }
+
